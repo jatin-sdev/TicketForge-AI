@@ -44,12 +44,6 @@ export default function UsersAdminPage() {
   const { addToast } = useToast();
   const { user: currentUser } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
-  Agent
-  TicketForge-AI
-  
-  
-  
-  
   const [page, setPage] = useState(0);
   const limit = 20;
 
