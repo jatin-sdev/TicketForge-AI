@@ -15,6 +15,7 @@ import { apiRateLimiter } from './middleware/rate-limit.middleware';
 import { db } from './db';
 import { sql } from 'drizzle-orm';
 import { connectKafkaProducer, connectKafkaConsumer } from './lib/kafka';
+import { redis } from './lib/redis';
 import { initDemandModel } from "./ml/demandModel";
 import { initHotEventModel } from "./ml/hotEventModel";
 
@@ -246,7 +247,12 @@ app.all('/graphql', (req, res, next) => {
 // DB Check Endpoint
 app.get('/db-check', async (req, res) => {
   try {
+    // 1. Keep Aiven Postgres awake
     const result = await db.execute(sql`SELECT NOW()`);
+    
+    // 2. Keep Upstash Redis awake
+    await redis.ping(); 
+    
     res.json({ status: 'ok', time: result.rows[0] });
   } catch (error) {
     logger.error('DB Check failed', { error });
